@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mega Autos · Accesos</title>
+<style>
+:root{--bg:#f6f6f4;--fg:#1a1a1a;--card:#fff;--mut:#6b6b6b;--bd:#ddd;--red:#e4000f}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--fg:#f2f2f2;--card:#1f1f1f;--mut:#a0a0a0;--bd:#333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Helvetica,Arial,sans-serif}
+header{background:var(--red);color:#fff;padding:16px 20px;font-weight:700;font-size:20px}header a{color:#fff;float:right;font-size:14px;font-weight:400}
+main{max-width:920px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+input{padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.btn{background:var(--red);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.btn.s{background:var(--fg);color:var(--bg);padding:6px 10px;font-size:13px;margin:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mut{color:var(--mut);font-size:14px}
+.u{border-top:1px solid var(--bd);padding:12px 0}.u:first-child{border-top:0}.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd)}
+#cod{display:none;background:#fff8d6;color:#222;border:1px solid #e0c200}
+</style></head><body><header>Accesos · Mega Autos <a href="/">Volver al generador</a></header><main>
+<div class="card" id="cod"></div>
+<div class="card"><b>Dar acceso a una persona</b>
+<div class="row" style="margin-top:10px"><input id="n" placeholder="Nombre (ej. ana)"><input id="l" type="number" min="1" value="20" style="width:110px" title="Generaciones por día">
+<label class="mut"><input type="checkbox" id="p"> Puede publicar en Instagram</label><button class="btn" id="crear">Crear acceso</button></div>
+<p class="mut">Se genera un código personal que se muestra una sola vez. La persona entra con su nombre como usuario y ese código como contraseña. El límite son las notas que puede generar por día.</p></div>
+<div class="card"><b>Personas con acceso</b><div id="lista" class="mut">Cargando…</div></div></main>
+<script>
+const $=i=>document.getElementById(i);
+const api=async(u,m,b)=>{const r=await fetch(u,{method:m||"GET",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||"Error");return j};
+function mostrar(j){const c=$("cod");c.style.display="block";c.innerHTML="<b>Acceso para "+j.nombre+"</b><br>Usuario: <b>"+j.nombre+"</b><br>Código: <b>"+j.codigo+"</b><br><small>Copialo ahora: no se vuelve a mostrar. Si se pierde, generá uno nuevo.</small>"}
+async function cargar(){const us=await api("/api/admin/usuarios");$("lista").innerHTML=us.length?us.map(u=>`<div class="u"><div class="row"><b>${u.nombre}</b>
+<span class="tag">${u.activo?"activo":"pausado"}</span>${u.puede_publicar?'<span class="tag">publica</span>':""}<span class="mut">hoy: ${u.usos_hoy} de ${u.limite}</span></div>
+<div><button class="btn s" onclick="act('${u.nombre}',{activo:${!u.activo}})">${u.activo?"Pausar":"Reactivar"}</button>
+<button class="btn s" onclick="lim('${u.nombre}',${u.limite})">Cambiar límite</button>
+<button class="btn s" onclick="act('${u.nombre}',{puede_publicar:${!u.puede_publicar}})">${u.puede_publicar?"Quitar publicar":"Permitir publicar"}</button>
+<button class="btn s" onclick="cod('${u.nombre}')">Código nuevo</button>
+<button class="btn s" onclick="del('${u.nombre}')">Eliminar</button></div></div>`).join(""):"Todavía no diste acceso a nadie."}
+async function act(n,b){await api("/api/admin/usuarios/"+n,"PATCH",b);cargar()}
+async function lim(n,v){const x=prompt("Generaciones por día para "+n,v);if(x)await act(n,{limite:+x})}
+async function cod(n){if(confirm("Esto invalida el código actual de "+n+". ¿Continuar?")){mostrar(await api("/api/admin/usuarios/"+n+"/codigo","POST"))}}
+async function del(n){if(confirm("¿Eliminar el acceso de "+n+"?")){await api("/api/admin/usuarios/"+n,"DELETE");cargar()}}
+$("crear").onclick=async()=>{try{mostrar(await api("/api/admin/usuarios","POST",{nombre:$("n").value,limite:$("l").value,puede_publicar:$("p").checked}));$("n").value="";cargar()}catch(e){alert(e.message)}};
+cargar();
+</script></body></html>

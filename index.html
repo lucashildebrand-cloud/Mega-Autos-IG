@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mega Autos · Instagram</title>
+<style>
+:root{--bg:#f6f6f4;--fg:#1a1a1a;--card:#fff;--mut:#6b6b6b;--bd:#ddd;--red:#e4000f}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--fg:#f2f2f2;--card:#1f1f1f;--mut:#a0a0a0;--bd:#333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Helvetica,Arial,sans-serif}
+header{background:var(--red);color:#fff;padding:16px 20px;font-weight:700;font-size:20px}main{max-width:920px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;padding:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;font-weight:700;border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}.tabs button:disabled{opacity:.4}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+input,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}textarea{min-height:230px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}.btn.s{background:var(--fg);color:var(--bg);padding:8px 12px;font-size:14px}.btn:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.grid img{width:100%;border-radius:8px;display:block;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd);cursor:pointer}.row:first-of-type{border-top:0}.mut{color:var(--mut);font-size:14px}.hide{display:none}
+</style></head><body><header>Mega Autos · Generador para Instagram<span id="who" style="float:right;font-size:14px;font-weight:400"></span></header><main>
+<div class="tabs"><button id="t1" class="on">1. Pegar link</button><button id="t2" disabled>2. Piezas para Instagram</button></div>
+<section id="p1"><div class="card"><b>Link de la nota</b><p><input id="url" placeholder="https://www.megautos.com/..."></p>
+<button class="btn" id="go">Generar</button><span id="st" class="mut"></span></div>
+<div class="card"><b>Notas procesadas</b><div id="lista" class="mut">Cargando…</div></div></section>
+<section id="p2" class="hide"><div class="card"><b id="tit"></b><p class="mut" id="est"></p>
+<button class="btn s" id="zip">Descargar todo (.zip)</button><button class="btn s" data-d="feed">Publicar feed</button><button class="btn s" data-d="story">Publicar story</button><button class="btn s" data-d="carrusel">Publicar carrusel</button></div>
+<div id="av"></div><div class="card"><b>Descripción</b><p><textarea id="copy"></textarea></p><button class="btn s" id="cp">Copiar</button></div>
+<div class="grid" id="out"></div></section></main>
+<script>
+const $=i=>document.getElementById(i);let cur=null;
+const tab=n=>{$("p1").classList.toggle("hide",n!=1);$("p2").classList.toggle("hide",n!=2);$("t1").classList.toggle("on",n==1);$("t2").classList.toggle("on",n==2)};
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+function ver(m){cur=m;$("tit").textContent=m.titulo;$("est").textContent=m.publicado.length?"Publicado: "+m.publicado.map(p=>p.destino).join(", "):"Sin publicar";
+ $("av").innerHTML=(m.avisos&&m.avisos.length)?`<div class="card"><b>Revisar antes de publicar</b><ul>${m.avisos.map(a=>"<li>"+a.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+"</li>").join("")}</ul></div>`:"";$("copy").value=m.copy;$("out").innerHTML=m.archivos.map(f=>`<div class="card"><img src="/salida/${m.slug}/${f}"><a class="mut" href="/salida/${m.slug}/${f}" download>${f}</a></div>`).join("");$("t2").disabled=false;tab(2)}
+async function lista(){const r=await(await fetch("/api/lista")).json();window._l=r;$("lista").innerHTML=r.length?r.map((m,i)=>`<div class="row" onclick="ver(_l[${i}])"><span>${m.titulo}</span><span class="mut">${m.creado.slice(0,10)}</span></div>`).join(""):"Todavía no hay notas."}
+$("go").onclick=async()=>{$("go").disabled=true;$("st").textContent=" Leyendo la nota y generando… (puede tardar un minuto)";
+ try{const r=await fetch("/api/generar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:$("url").value})});const j=await r.json();if(!r.ok)throw new Error(j.error);$("st").textContent="";ver(j);lista();me()}catch(e){$("st").textContent=" Error: "+e.message}$("go").disabled=false};
+$("zip").onclick=()=>location="/api/zip/"+cur.slug;
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("copy").value);$("cp").textContent="Copiado ✓"}catch(e){$("copy").select()}};
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{if(!confirm("¿Publicar en Instagram ("+b.dataset.d+")?"))return;b.disabled=true;
+ const r=await fetch("/api/publicar/"+cur.slug,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({destino:b.dataset.d})});const j=await r.json();
+ alert(r.ok?"Publicado ✓":"Error: "+j.error);b.disabled=false;if(r.ok)ver(await(await fetch("/api/nota/"+cur.slug)).json())});
+async function me(){const m=await(await fetch("/api/me")).json();$("who").innerHTML=m.nombre+(m.restantes===null?"":" · te quedan "+m.restantes+" hoy")+(m.admin?' · <a href="/admin" style="color:#fff">Accesos</a>':"");if(!m.puede_publicar)document.querySelectorAll("[data-d]").forEach(b=>b.style.display="none")}
+me();lista();
+</script></body></html>
