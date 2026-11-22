@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: megautos-instagram
+    runtime: docker
+    plan: starter
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DAILY_LIMIT_DEFAULT
+        value: "20"
+      - key: WATCH_FEED
+        value: "0"
