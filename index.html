@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mega Autos · Generador para Instagram</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🚗%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f6f4;--fg:#1a1a1a;--card:#fff;--mut:#6b6b6b;--bd:#ddd;--red:#e4000f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141414;--fg:#f2f2f2;--card:#1f1f1f;--mut:#a0a0a0;--bd:#333}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141414;--fg:#f2f2f2;--card:#1f1f1f;--mut:#a0a0a0;--bd:#333}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Helvetica,Arial,sans-serif}
+header{background:var(--red);color:#fff;padding:16px 20px;font-weight:700;font-size:20px}
+main{max-width:920px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;font-weight:700;border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}.tabs button:disabled{opacity:.4;cursor:default}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:700;margin:12px 0 6px}label:first-child{margin-top:0}
+input[type=text],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+textarea{min-height:200px;resize:vertical}.hint{color:var(--mut);font-size:14px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}.btn.s{background:var(--fg);color:var(--bg);padding:8px 12px;font-size:14px}
+.btn:disabled{opacity:.5}.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.ph{width:120px;font-size:13px;text-align:center}.ph img{width:120px;height:80px;border-radius:6px;display:block}.ph span{display:block;margin-top:2px;font-weight:700}.ph div{display:flex;gap:4px;justify-content:center;margin-top:4px}.ph button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:4px 9px;cursor:pointer;font:inherit}.ph button:disabled{opacity:.3;cursor:default}select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.pc canvas{width:100%;height:auto;border-radius:8px;display:block;margin-bottom:8px}.pc b{display:block;margin-bottom:6px}
+#st{margin-left:10px;color:var(--mut)}.hide{display:none}
+.r2{display:flex;gap:8px;margin:4px 0 12px}.r2 input{flex:1}.r2 select{width:110px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ctl input,.card>input{flex:1;min-width:180px}
+.solo-sin{display:none}.sin-ia .solo-sin{display:block}.sin-ia .ia{display:none!important}
+</style></head><body>
+<header>Mega Autos · Generador para Instagram</header>
+<main>
+<div class="tabs"><button id="t1" class="on">1. La nota</button><button id="t2" disabled>2. Piezas para Instagram</button><button id="t3" disabled>3. Reels e ideas</button><button id="t4">4. Ranking</button></div>
+<section id="p1">
+<div class="card">
+<label for="url">Link de la nota</label><input type="text" id="url" placeholder="https://www.megautos.com/...">
+<label for="txt" class="ia">Texto de la nota</label><textarea id="txt" class="ia" placeholder="Abrí la nota, copiá el texto completo (con precios y versiones) y pegalo acá"></textarea>
+<p class="hint ia">Esta página no puede abrir el link por sí sola, por eso necesita el texto pegado. El link se usa para nombrar los archivos.</p>
+<label for="fotos">Fotos del auto (la primera es la portada)</label><input type="file" id="fotos" accept="image/*" multiple>
+<p class="hint">Ordenalas con las flechas. La 1 es la foto principal (story y placa 1); la 2, 3 y 4 van en las placas del carrusel, y la 2, 3 y 4 forman también la galería de la story. Conviene subir 4 o más fotos.</p>
+<div class="thumbs" id="th"></div>
+
+</div>
+<p class="hint solo-sin" style="margin-top:14px">Versión pública, sin IA: cargá las fotos, tocá <b>Armar a mano</b> y completá los datos de la nota (titular, bajadas, mecánica, precios) en el editor que aparece abajo de las piezas.</p><button class="btn solo-sin" id="manual" style="margin:0 8px 8px 0">Armar a mano</button><button class="btn ia" id="go">Generar piezas</button><span id="st"></span>
+</section>
+<section id="p2" class="hide">
+<div class="card"><b>Descripción para el post</b><textarea id="copy" style="min-height:230px;margin-top:8px"></textarea>
+<p><button class="btn s" id="cp">Copiar descripción</button></p></div>
+<div class="grid" id="out"></div>
+<div class="card" id="ed" style="margin-top:14px"><b>Retoques de esta nota</b>
+<p class="hint">Editá lo que necesites y tocá Actualizar piezas. No vuelve a llamar a la IA. En las listas, un ítem por línea.</p>
+<label for="e_titulo">Titular</label><input type="text" id="e_titulo">
+<label for="e_bajada1">Bajada 1</label><input type="text" id="e_bajada1">
+<label for="e_bajada2">Bajada 2</label><input type="text" id="e_bajada2">
+<label for="e_bajada3">Bajada 3</label><input type="text" id="e_bajada3">
+<label for="e_mecanica">Mecánica y versiones</label><textarea id="e_mecanica" style="min-height:110px"></textarea>
+<label for="e_equipamiento">Equipamiento y seguridad</label><textarea id="e_equipamiento" style="min-height:110px"></textarea>
+<label for="e_precios">Precios (formato: Versión | Precio)</label><textarea id="e_precios" style="min-height:90px"></textarea>
+<label for="e_final">Preventa, anticipo, garantía, disponibilidad</label><textarea id="e_final" style="min-height:90px"></textarea>
+<p><button class="btn" id="upd">Actualizar piezas</button></p></div>
+</section>
+<section id="p3" class="hide">
+<div class="card"><b>Video del reel (1080×1920)</b>
+<p class="hint">Se arma en tu navegador con las fotos y los textos de la nota (≈16 s, zoom suave, sin audio: sumá el audio en tendencia desde Instagram). Grabar dura lo mismo que el video: no cambies de pestaña mientras tanto.</p>
+<div id="vid"></div><button class="btn" id="bvid">Generar video</button><span id="st3" class="hint"></span><div id="gv"></div></div>
+<div class="card ia"><b>Ideas de reels y formatos alternativos</b>
+<p class="hint">La IA propone ideas para esta nota y arma variaciones de foto. No busca en internet: las tendencias son formatos que suelen funcionar, no lo que está de moda esta semana.</p>
+<button class="btn" id="bext">Generar ideas y variaciones</button><span id="st4" class="hint"></span></div>
+<div class="grid" id="extimg"></div><div id="ext"></div>
+</section>
+<section id="p4" class="hide">
+<div class="card"><b>Carrusel de ranking (portada, puestos y cierre)</b>
+<p class="hint">Formato especial: una portada con el titular, un slide por puesto y un cierre. Cargá las fotos en orden: la 1 va con el puesto 1, la 2 con el puesto 2, y así. Podés ordenarlas con las flechas.</p>
+<label for="r_t">Titular</label><input type="text" id="r_t" placeholder="Ej: Los 10 autos más vendidos de octubre">
+<label for="r_s">Bajada (opcional)</label><input type="text" id="r_s" placeholder="Ej: Ranking de patentamientos">
+<label for="r_d">Ranking: una línea por puesto con número, modelo y unidades</label>
+<textarea id="r_d" style="min-height:230px">1	TOYOTA HILUX	2.305
+2	FIAT CRONOS	1.688
+3	FORD RANGER	1.604
+4	VOLKSWAGEN AMAROK	1.533
+5	FORD TERRITORY	1.445
+6	PEUGEOT 208	1.113
+7	TOYOTA YARIS CROSS	1.102
+8	VOLKSWAGEN TERA	919
+9	TOYOTA COROLLA CROSS	849
+10	CHEVROLET TRACKER	808</textarea>
+<p><label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="r_tc" checked> Pasar los modelos a mayúscula inicial (Toyota Hilux)</label></p>
+<label for="fotos2">Fotos de los modelos</label><input type="file" id="fotos2" accept="image/*" multiple><div class="thumbs" id="th2"></div>
+<p><button class="btn" id="r_go">Generar carrusel de ranking</button><span id="r_st" class="hint"></span></p></div>
+<div id="r_copy"></div><div class="grid" id="r_out"></div></section>
+</main>
+<script>
+const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADIBAMAAABfdrOtAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAAGFBMVEX9/PvlfHn8AgLuBgT+AAL/AAD+AAD7AAPXDGnsAAAQoklEQVR42u2bXXPcxpWGH/Sgq3JBS8AoqtqqSDQ4llJblawyFu29iWyOaeqK6xhSPH8hf2F/1PgDlsUrz2ohb1y1VTYtWtnNVjYU2KKlK0vsZkLtRzUGvRcAZgBqKNsX4qYU4opDNPp0n/Oec95z0PB+w/O+7j8SHMN1IuQHXPZEXT/kks9fiDoem/jHIMQtvCCGLzDHsJOdFwXCJ1H4L09I78XJJ9EJhE/YygmROEHXCYT/P9FlT/zk+18Z/ecv5JI6FghvHUeOPwZ0JceCLnMcflIch+F//MIkreIFySd5rH5oWFGqKJSapxN1xA8hAX+edP9RkNLpQ5jv9hizlv92QHGLuEAB2xfcflDsRsC4fGJZ48xLKRcitLdw9tbL+wt/9gIAsRltzRWilChYS0MgjW8OAPKsEIBikV0K9TZ0trcZ1E9vCXYHOZCnfi5jJoXyg2orny3h/WbO1jt9NllMe2IbhpMi6XX6fNG/K9gus9D6jVW4HTPp3FlUAJkXaP/S3kM7xEomdxcuYn1TrXjpUWf5KSGeFn8zOr3zsLPyOfD7P/wH3VOfPXH/+uf+l+WAzs/++/FXvaUfIUZ7O1rvB+y7/4EfeW/84ff/+TOY/O+dvxXFjaiMKib8r3nq6kz0WvFwPfndcORfSb3XvlzC9fKpNf3zm0iwo9q2vYIlb9yBLcf6pjiX+rCZNWaeoy7GdF7dW57sqYcWWGMMdPovpT16tUIzsZr/dkCeAmuQd7w8lSt5gNhaTBG/urGoXiuNku0uPfLnQvWdjZgiLdepFgcpTDajWNq7VUaFaFv5OZ/HktEYYE1gx/I8y1mGjEdDq/aCZztjLGGy5RFfvjgstlMVX+/JuC/ZqLdPJyTOz6axhOEQIBV9sMvLDGN/PQlHoOqgMl+IR4L98KEjCScgO/3EYBNpRrYa4JggYcRoNBphYwZiETwYJdiNPLGaRMazCeepy09iEmxM4qlOtE/CLaQdVYoCaeMkPP1va2OIE0ZIdrmUIG2cmhEyTrzADZLOsw3/6OtSnWuMkP9QmkYPvm6M0IN0VWVerXX/lxsWacPyh1kAWEleC4BC7S7NfSFgqofHkwo/QBA2RwQPuFWEAWRZlkGeDMBeq4JSQJZlJATPVNert+4AeJeLFDJngPCnZHo64MwFYJ9CaYCvAvHyp0BajjgT3dsPtHr5oBo8uD/X8EltXokXOANg8tQ1h/TxyO6UYp3ew2MI1SqK/cu9V/e8okJvPnl2qE+kK0yNdNMK1OGpe7OddXHii2pWjOtmmTitTlU+Iop5Qgp2qmhs8ZpZtHHdZqcp1HQgcHU4WNROLe1938zo26CSF7T2ET3inmk1gq6/8jpq6mbe0p74jvRbTGGRyyPZgWk5b56QT/VpQHVb9ckhdOXpWqEa6p9OFhQAtWcE96rpA3AG37d/fFQAXqUyvdyqtFpCit1zjAfq9Ezm7J4D6EYt2WEPIBPWSssOEJRgEC+p6FmVlh+l1wDCUpc7lLaPUIBXP1pa6kwPnKEXIdYbU5zm1NJe8R01Yzr961fBVOvVdYDWrlKhFzmtjdNmxetIrzDTRewK0d3prj7D8LtejWBIC0MVHaqJFwjDWltdjBSAS6b+C+CW9iIW96Oj1ZUO3mzBBogOY7iyvhethQunwzAMQ0eJ9RJTu6e/yna63DjC8LA2hb6udO81wonbLGPaTqmDUR00PXstbUzySoYXEZv5AbLYVldSD9MwQr3V4inTBQ5z6k6JgJeTU2a66bLh7JLBUTYpUt4tWl4SqKPiwpPh1HpPcA14rAzwdX8qQx1+vAOHvDyaw9FNWXC+H0zHBGpqEki0fvxaraLtw4b3I0v0vpsuvfYSAhqWqZy/qWlboy8oTRC3Y7Zox195XQWqHty8/zSV98/VwPZ8r2WyhSain3bGZducvPSSxprCMAzDGlL56246dbwDUGSZAYz4TLSV3EJX54On2FHUWKNXEkjn6sggQpyBmgjomR3bUlpCbGw68e0pGPWzco0DBnAPEO3IXxQ1nZ3v8QkkRTNWdeulGUA4rVe0fiIqKw39tcI0DchcAx6yiRAp1+ZSygIgkMjbyLic1eTwaSsqH51h205RJPlLjYTrRealFn2AsI7SEzVuxZx2VU3+IDoqM2K9loe3JilKltozS3cA9qosU0Vl7zIUO6ap7Pmxq3938PVjIHDlwK5XJVrXAIKqbOAeP64QOKnNJ76Puj6x2y06ivbmAUu0yUu5n8hdJb9XLujWap5eKO9dOCxbRHHpxZEx5RplWSc38eJFZ83SIfIMeJhGUs1Tf+opLx8KK0q2Y7rLZxGpYf93RXDYzgjHljVRubFeE8T5IS3aD7xmSu/i2pGuujZYakjp7pT4FrOQ5XwG34dBemEYRmZKcFvp0yKWplkxLPUS5Uyiuro6/YzYBfFHhCCcV2Y3nAiBiAYchBtxwEIvm2ZBL6yw109OhcDL5uu3BkcySJ8PET1Al15m4ru6B7j9ZjA6/WQ9QYe9mi+/VUdHlZVP+/RNcGRYccQY3xy4Cw6ttZY3CrTWA/wVfXBwcKC1Af91m8g41hpgRX97FdArGgJkMPBBGxEGjVbRoQDp9RPcGw7v0tpqGZXRPvgDRO/8ZHI+8lf0mkkQkIDeD8ME71O0fl0C+yK6yhundcceTtntwnS8mj18p5DjlYOMZUi/xS9B7Je9orTX6Y/8K0JlyPUEGI68QA8nnXTA5qWbnkX0FkVGD8pWFajFb9odiRzE+d/1WSsTZG6hiBqQ9+UysGJOiwEPZa/Tt8j1xE/OX8qBrby3mIpFVVIiJeqYexjCfgE24VtgsVz+r/EHLDdQb/mnTS75/gRATs7LOKefHNhkuQ8+qEvq2S9p/AHZ/ciOUnl7mdEo8ZcH9POH8Z+GtzJFRpaPbcJQnuksjDObqVHS+QaJ7cT25i/5BLbJi4+Lzni8QHZpZviWTQqVDUdlz2E4Al77skws0q6esQlw7Z9NqEP3JB5r4iTUkvUkxB/YxH/rU1GITu4u/vy33wZG2mGyUtokuv+oLeRUcv0TK/MS5CsJcv02wNpo9Yz10qdD+GA8Rb/hYn9EwH7lIXq4E5RCvC/bHn93gKWcGFJp1z8OSl5yu6cW5nRER17pECLyAgOrZ0ZhQAb0ODs5siOhusiPSxrt/f36RuJlGsIe7zzIizvgBU0G43V/vFB1Jfa6EZPNaBRWHYzNsNc5OkB+KG28U9e+cZkSDbBQkoVWOnbRQrFTdSX21NmMwuOeLmOpVulRQvq8bWeZJ5llkiQI5pKYacvA7eXBN2mQmQZyj6CpHfQwrpiaAxtXfIvh/HzQaEs45dmw0LP8aY6iqTy4yMenpkvYKqvtwOP94DtbBntRYB43dOkfxSCtM9SdDpSoU6SL39Nl3mrnyRanc8pr8IvuLI8fUtcEz+SN2rOuhzxpKw7Z2lA5p3dmOWw1eUrmf3QPcgv184YO+tvTxXgVnQHumZLJcY+K0/XuGWAvmnH/QtgjCbe/FCezQquwJWSjtXZV07q64NcUqWyNoEG4IystEfRzWoWWqriLrDzEP6jw4/RKSU4jdzBABIBrsjPD1lHl3KNREsxq5WAjrhaYEJe9FWNL4ws5JdvG1i5aytgjONBaGlF3WuZQoll5Yqb+ZGXdoMk7cVHRvVQBdB3DUatSdpm3APFQ1R47p4HjnurlCLamre0yVwGNPL7F660+j84IxMzhEYfDStwoyAtk5ReqoeCPKyWV97zI+JOLh9apM+/MFzVUAg43OhOvAnC5zqlqJGn5//V6q74tphu3dgqcSorK1azLcPiUbZmYpr2zvG5qTFQxrSCr7toUSf1Ov97nlO3vQVil3+ww4RbvtiKFV205ZlBT8A15uM22nCsq545cvRWngiP9xCW1f6m6EQRElnoaYW3QCuQCL3gnSaoKRZpXqtt73tFCyrj6eHPTNH1R+nWWe7OW5uoqWZrPi0iW9vHX361rCqfcjSNil2hVs42//3j/MUDkk4SmXJqrC1krKpaJTaQNX7lnnqoYWzvJAzU/QD0M6jdENeAq2xSyP0y2y+zQlTJmhaXvfMFs5jYW8qrV5Ee1wwwmsgbgp0WDvbCla+MXT5VzhSLLuF3M3UdKWJaFEwayTv92lsrD0rmiPAh5KCsHEfFTO1GML/VvM6/B4FQelsgOioWDhWkfsYy86rZX3fUoFOHCQvO1HBTwcKqubeQnNlCAF746a2pVnlUtFfPlVolqBqbk4HsKsqpNvPM4y+pfkanjSvqTGl29TGKrbffoUdGOpTuA+6qkdB7m6j73Sk8U111583FRdiq8CNBs1r4q1+v3TdOd5Ey2qkZu1+kD0wKx09UNpm1Y8U3nTh0Odc0cTLN6tck8dNmk4inm2qxJGDQ7EYOZWIF92OoYeO0SLmj0ZH9SC9mdchMvGtZztb2q627O/vkLm+Qtj+i2CFIY2eHUzWeG770a5OV+XTLFmGdmnQcvMj+/Np0xCHArImzM6kyzWekGNn9aXcVmVXp34eZaDb9Y1Kv1Lrt4K43rDoX3pwurmF5YdyV6/luzVoh32Znk36/P1FWjayyFORUC0coGIEJA+M4ErypnvIAe+ykHfFSC++0PxK83C+gVypkQEfmDsROvTJsUV0eov5upaxYgCyd6ABuW+3EZqd8oMEHVedBI346qGx/Q4dLGe0le3fVN7mZDWasr88Mez+ux1lo7zZC+/GigtXEf3nXVcQptYBALmdwEWAGHtFhXQfzbyUdGBrqsTZweJYVcF08JKfxfcqMfyqGR61+wBR/F0r1Ff5A7zcpAy3cl9v0iJl4xTm8MuTK6QzL0nNZamzI2a3h3X/trAxlbEcs5fhLBrwJiYruh3gYQ60Pkx0/c9Yv6xtcg198zMVYkwl29iO0c+O6q/Ta+2uszvE6CP7AXB8NkCQM24crmF/mM1VfVb7EbFV0zHnTvRoWgSFehUMWDAfmuOCdUr1AigiJ78KZaFLuLqj6RkfYisrJnXuxGpAOqkapupKtzZ8fe8/4KUJ37fOFF+SboBTlEVsDJGe6/PCEnx6v/woQIQXyirr/CAHki5IdeyXEIiV+YnRyDTXaPQ8ibD49ByC27/vyFiOMwfHQSVv5KhUTH4vHyJMd//6t3LPnks+PgXYMX5hMq/4X5nhHMcxfSNwTH4oz+8xeh8uOIXcExGb7IVH3Csb2ELMuALGv+64jVZgqox2fVo1n1RIT300VElPW36JH74/L0E5CnDNkUUQaIRXXZ1Mfpq7ceWX2QNgs5rTqT8uDaN+cBQmdAnCrHZ70s9PP+VrGtVMT4EAykBXSkICiy2WcFWiMiimpbGT0QIOgVCuF6GbC/aACBiAoFy79I/eEEFKJXNqYiit0CRLR78Y8J/sAIsrXyOHC9cpbvNAN5CLr79U9KoX55iDcd5AjPbW77A5YB7x+dud8fAVzvVK9Ylu2GlbFNOn3N7qKKat2IqP6ICqafRq7+SzxCvrOFiKrDyf4iS+a0KuXlZ7G3/c3iweKWnwMfQo9CAEyEtTL+netABH2KH59Std3Fuc+ido0DMctMtnavyPUEclChgkLR56v0+hbeqoIho+Zj5U8ZWwkjZIxNgCFgJfbmlVTG2C01HW1bn5cB2AQZj4aAva0JvfpzFB22m/jf69Khbr5ic1fHzbOJ08tbPgZv/D/oDES33Ey3OAAAAABJRU5ErkJggg==",RED="#e4000f",FF="Helvetica,Arial,sans-serif";
+const $=id=>document.getElementById(id);let photos=[],sample=null,dl=null,slug="nota";
+const logoImg=new Image();logoImg.src=LOGO;
+const anchorDl={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+(async()=>{try{sample=await claude.use("sample");dl=await claude.use("downloads")}catch(e){}if(!dl)dl=anchorDl;if(!sample)document.body.classList.add("sin-ia")})();
+function tab(n){[1,2,3,4].forEach(i=>{$("p"+i).classList.toggle("hide",n!=i);$("t"+i).classList.toggle("on",n==i)})}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>{tab(3);pintaVideo()};$("t4").onclick=()=>tab(4);
+let thumbs=[];
+function drawTh(){["th","th2"].forEach(drawTh1)}
+function drawTh1(id){const th=$(id);th.innerHTML="";photos.forEach((b,i)=>{const d=document.createElement("div");d.className="ph";const im=new Image();im.src=thumbs[i];d.appendChild(im);const l=document.createElement("span");l.textContent=id=="th2"?"Puesto "+(i+1):(i==0?"1 · Portada":String(i+1));d.appendChild(l);const bar=document.createElement("div");[["◀",-1],["▶",1],["✕",0]].forEach(([t,k])=>{const bt=document.createElement("button");bt.textContent=t;bt.disabled=(k==-1&&i==0)||(k==1&&i==photos.length-1);bt.onclick=()=>{if(k==0){photos.splice(i,1);thumbs.splice(i,1)}else{[photos[i],photos[i+k]]=[photos[i+k],photos[i]];[thumbs[i],thumbs[i+k]]=[thumbs[i+k],thumbs[i]]}drawTh()};bar.appendChild(bt)});d.appendChild(bar);th.appendChild(d)})}
+$("fotos").onchange=$("fotos2").onchange=async e=>{for(const f of e.target.files){const b=await createImageBitmap(f);const c=document.createElement("canvas");c.width=120;c.height=80;cover(c.getContext("2d"),b,120,80);photos.push(b);thumbs.push(c.toDataURL())}e.target.value="";drawTh()};
+function cover(x,im,w,h){const r=Math.max(w/im.width,h/im.height),dw=im.width*r,dh=im.height*r;x.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh)}
+function grad(x,w,h,s,st){const g=x.createLinearGradient(0,h*s,0,h);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,"+st+")");x.fillStyle=g;x.fillRect(0,h*s,w,h*(1-s))}
+function wrap(x,t,mw){const L=[];let c="";for(const w of t.split(" ")){const n=(c+" "+w).trim();if(x.measureText(n).width<=mw)c=n;else{L.push(c);c=w}}if(c)L.push(c);return L}
+function mk(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return[c,c.getContext("2d")]}
+const GR="#141414";
+function logo(x){x.drawImage(logoImg,0,0,220,220)}
+function panel(x,im,X,Y,W,H){x.save();x.translate(X,Y);x.beginPath();x.rect(0,0,W,H);x.clip();cover(x,im,W,H);x.restore()}
+function bgc(w,h){const[c,x]=mk(w,h);x.fillStyle=GR;x.fillRect(0,0,w,h);return[c,x]}
+function txt(x,t,X,y,size,w,wt,col,lh){x.font=wt+" "+size+"px "+FF;x.fillStyle=col;const L=wrap(x,t,w);L.forEach((l,i)=>x.fillText(l,X,y+i*lh));return y+L.length*lh}
+function bullets(x,items,y0,y1){let s=46;for(const z of[46,42,38,34,30,26]){s=z;x.font="400 "+z+"px "+FF;let h=0;items.forEach(b=>{h+=wrap(x,b,850).length*z*1.3+z*.5});if(h<=y1-y0)break}
+ let y=y0;items.forEach(b=>{x.fillStyle="#fff";x.fillRect(60,y-s*.6,s*.34,s*.34);y=txt(x,b,60+s*.34+22,y,s,850,"400","#fff",s*1.3)+s*.5});return y}
+function storyL(P,j){const[c,x]=bgc(1080,1920);const H=Math.round(Math.min(860,Math.max(640,1080*P[0].height/P[0].width)));panel(x,P[0],0,0,1080,H);
+ let y=txt(x,j.titulo,60,H+96,74,960,"700","#fff",84);
+ if(P.length>=4){y+=24;for(let i=0;i<3;i++)panel(x,P[i+1],60+i*328,y,304,203);y+=203+44}else y+=20;
+ const B=[j.bajada1,j.bajada2,j.bajada3].filter(Boolean);let z=46;for(const q of[46,42,38,34]){z=q;x.font="400 "+q+"px "+FF;if(y+B.reduce((a,b)=>a+wrap(x,b,960).length*q*1.3+q*1.7,0)<=1660)break}B.forEach(b=>{y=txt(x,b,60,y+z*1.2,z,960,"400","#e6e6e6",z*1.3)+z*.5});
+ return c}
+const PH=680;
+function placa(im,fn){const[c,x]=bgc(1080,1350);panel(x,im,0,0,1080,PH);logo(x);fn(x);return c}
+function p1(im,j){return placa(im,x=>{const y=txt(x,j.titulo,60,PH+96,72,960,"700","#fff",82);txt(x,j.bajada1||"",60,y+20,42,960,"400","#e6e6e6",54)})}
+function pL(im,head,items){return placa(im,x=>{txt(x,head,60,PH+86,54,960,"700","#fff",62);bullets(x,items||[],PH+170,1290)})}
+function p4(im,j){return placa(im,x=>{txt(x,"Precio y disponibilidad",60,PH+86,54,960,"700","#fff",62);let y=PH+170;(j.precios||[]).slice(0,3).forEach(r=>{x.fillStyle="#cfcfcf";x.font="400 34px "+FF;x.fillText(r[0],60,y);x.fillStyle="#fff";x.font="700 56px "+FF;x.fillText(r[1],60,y+60);y+=118});bullets(x,j.final||[],y+(y>PH+170?14:0),1290)})}
+function card(c,name,label,cont){const d=document.createElement("div");d.className="card pc";d.innerHTML="<b>"+label+"</b>";d.appendChild(c);const b=document.createElement("button");b.className="btn s";b.textContent="Descargar";b.onclick=()=>c.toBlob(async bl=>{try{await dl.save({filename:slug+"_"+name+".png",data:bl})}catch(e){}},"image/png");d.appendChild(b);(cont||$("out")).appendChild(d)}
+let J={};
+function render(){const j=J,P=photos,pick=i=>P[i%P.length];$("out").innerHTML="";
+card(storyL(P,j),"story_9x16","Story 9:16");
+card(p1(pick(0),j),"placa_1","Carrusel 1 · titular");
+card(pL(pick(1),"Mecánica y versiones",j.mecanica),"placa_2","Carrusel 2 · mecánica y versiones");
+card(pL(pick(2),"Equipamiento y seguridad",j.equipamiento),"placa_3","Carrusel 3 · equipamiento y seguridad");
+card(p4(pick(3),j),"placa_4","Carrusel 4 · precio y disponibilidad");
+const esc=q=>String(q).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+if(j.avisos&&j.avisos.length)$("out").insertAdjacentHTML("afterbegin","<div class='card' style='grid-column:1/-1'><b>Revisar antes de publicar</b><ul>"+j.avisos.map(q=>"<li>"+esc(q)+"</li>").join("")+"</ul></div>");
+  }
+function fillEd(){const j=J;["titulo","bajada1","bajada2","bajada3"].forEach(k=>$("e_"+k).value=j[k]||"");["mecanica","equipamiento","final"].forEach(k=>$("e_"+k).value=(j[k]||[]).join("\n"));$("e_precios").value=(j.precios||[]).map(r=>r[0]+" | "+r[1]).join("\n")}
+$("upd").onclick=()=>{const L=id=>$(id).value.split("\n").map(q=>q.trim()).filter(Boolean);["titulo","bajada1","bajada2","bajada3"].forEach(k=>J[k]=$("e_"+k).value.trim());J.mecanica=L("e_mecanica");J.equipamiento=L("e_equipamiento");J.final=L("e_final");J.precios=L("e_precios").map(l=>l.split("|").map(q=>q.trim())).filter(r=>r.length>=2&&r[0]);render();$("upd").textContent="Piezas actualizadas ✓";$("out").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("upd").textContent="Actualizar piezas",2500)};
+$("go").onclick=async()=>{
+ const t=$("txt").value.trim();$("st").textContent="";
+ if(!photos.length||t.length<200){$("st").textContent="Cargá el texto de la nota y al menos una foto.";return}
+ if(!sample){$("st").textContent="La función de IA no está disponible en esta vista.";return}
+ const u=$("url").value.trim();slug=(u.replace(/\/+$/,"").split("/").pop()||"nota").replace(/[^a-z0-9-]/gi,"").slice(0,60)||"nota";
+ $("go").disabled=true;$("st").textContent="Generando contenido…";
+ try{
+  const j=await sample.json("Sos editor de redes de Mega Autos, un medio automotriz argentino. A partir de la nota, devolvé SOLO un JSON con estas claves: titulo (máximo 60 caracteres, noticioso, con mayúscula inicial y nombres propios; ej. Jeep lanzó la preventa del Avenger en Argentina), bajada1 (segmento, posicionamiento o dato principal; ej. SUV de entrada de gama · primer Jeep electrificado), bajada2 (motor · potencia · tracción o versiones; ej. 1.0 Turbo MHEV · 120 CV · caja automática CVT), bajada3 (equipamiento o seguridad destacada), cierre (precio, preventa, anticipo, garantía o disponibilidad; ej. Reserva con anticipo de $500.000), mecanica (array de 4 a 6 strings de hasta 45 caracteres: motorización, potencia, torque, caja, tracción, versiones, dimensiones clave), equipamiento (array de 4 a 6 strings de hasta 45 caracteres: equipamiento y seguridad), precios (array de hasta 3 [etiqueta, valor] con versión y precio tal como figuran; vacío si no hay), final (array de 1 a 3 strings cortos: preventa, anticipo, garantía o disponibilidad), copy (descripción de Instagram en español rioplatense: gancho con emoji, 2 o 3 párrafos cortos, línea de precios con 💰 si hay, cierre con Todos los detalles en la nota completa, link en la bio, y 6 a 8 hashtags incluyendo #MegaAutos), avisos (array de strings: cifras contradictorias en la nota indicando qué dato priorizaste, o datos importantes que faltan; vacío si no hay). Reglas: resumí, no copies la nota; usá solo datos que estén en la nota, sin inventar precios, equipamiento ni prestaciones; cada bajada de hasta 60 caracteres; revisá ortografía, acentos, cifras, unidades (CV, Nm, mm, km) y nombres de versiones.\n\nLink: "+u+"\n\nNOTA:\n"+t.slice(0,12000));
+  J=j;render();fillEd();
+  $("copy").value=j.copy||"";vblob=null;$("ext").innerHTML="";$("extimg").innerHTML="";$("gv").innerHTML="";guionUI($("gv"),()=>textosVideo(J),4);$("t2").disabled=false;$("t3").disabled=false;tab(2);
+ }catch(e){$("st").textContent="No se pudo generar. Probá de nuevo."}
+ $("go").disabled=false};
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("copy").value);$("cp").textContent="Copiado ✓"}catch(e){$("copy").select();$("cp").textContent="Seleccionado, copiá con Ctrl+C"}};
+
+/* ===== Solapa 3: video e ideas ===== */
+let vblob=null,vext="mp4";const E=q=>String(q==null?"":q).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+function escenas(j,P){const pk=i=>P[i%P.length],S=[],L=fn=>{const[c,x]=mk(1080,1920);fn(x);return c};
+ S.push({im:pk(0),ly:L(x=>{const y=txt(x,j.titulo,60,1110,74,960,"700","#fff",84);txt(x,j.bajada1||"",60,y+24,42,960,"400","#e6e6e6",54)})});
+ if(j.bajada2||j.bajada3)S.push({im:pk(1),ly:L(x=>{const y=txt(x,j.bajada2||"",60,1110,58,960,"700","#fff",68);txt(x,j.bajada3||"",60,y+24,42,960,"400","#e6e6e6",54)})});
+ if((j.mecanica||[]).length)S.push({im:pk(2),ly:L(x=>{txt(x,"Lo que hay que saber",60,1110,54,960,"700","#fff",62);bullets(x,j.mecanica.slice(0,4),1200,1540)})});
+ S.push({im:pk(3),ly:L(x=>{let y=1110;(j.precios||[]).slice(0,2).forEach(r=>{x.fillStyle="#cfcfcf";x.font="400 34px "+FF;x.fillText(r[0],60,y);x.fillStyle="#fff";x.font="700 56px "+FF;x.fillText(r[1],60,y+60);y+=118});if(y==1110)y=txt(x,j.cierre||"",60,y,56,960,"700","#fff",66);txt(x,"Todos los detalles en megautos.com",60,y+30,40,960,"400","#e6e6e6",50)})});
+ return S}
+async function hacerVideo(){const st=$("st3"),bt=$("bvid");bt.disabled=true;try{const r=await grabar(escenas(J,photos),4000,st);vblob=r.blob;vext=r.ext;st.textContent="";pintaVideo()}catch(e){st.textContent=" "+e.message}bt.disabled=false}
+function pintaVideo(){if(!vblob){$("vid").innerHTML='<p class="hint">Todavía no generaste el video de esta nota.</p>';$("bvid").textContent="Generar video";return}
+ $("bvid").textContent="Volver a generar el video";
+ $("vid").innerHTML='<video id="vp" controls playsinline style="max-width:280px;width:100%;border-radius:10px;display:block;margin:8px 0"></video><button class="btn s" id="vdl">Descargar '+vext.toUpperCase()+'</button>'+(vext=="webm"?'<p class="hint">Tu navegador grabó en WebM. Instagram pide MP4: usá Chrome o Safari actualizados, o convertilo antes de subirlo.</p>':"");
+ try{$("vp").src=URL.createObjectURL(vblob)}catch(e){}
+ $("vdl").onclick=async()=>{try{await dl.save({filename:slug+"_reel."+vext,data:vblob})}catch(e){}}}
+$("bvid").onclick=hacerVideo;
+function altImgs(j,ex){const pk=i=>photos[i%photos.length],o=[];
+ {const[c,x]=bgc(1080,1080);panel(x,pk(0),0,0,1080,700);logo(x);txt(x,j.titulo,60,790,56,960,"700","#fff",66);o.push([c,"cuadrado_1x1","Cuadrado 1:1"])}
+ const d=ex.dato_destacado||{};
+ if(d.valor)o.push([placa(pk(1),x=>{let z=76;for(const q of[150,120,96,76]){z=q;x.font="700 "+q+"px "+FF;if(x.measureText(String(d.valor)).width<=960)break}x.fillStyle="#fff";x.font="700 "+z+"px "+FF;x.fillText(String(d.valor),60,PH+200);txt(x,d.etiqueta||"",60,PH+270,46,960,"400","#e6e6e6",58)}),"dato_destacado","Dato destacado"]);
+ if(ex.pregunta)o.push([placa(pk(2),x=>{const y=txt(x,ex.pregunta,60,PH+120,62,960,"700","#fff",74);txt(x,"Contanos en los comentarios",60,y+30,40,960,"400","#e6e6e6",50)}),"pregunta","Pregunta para comentarios"]);
+ o.push([storyL([pk(0)],{titulo:j.titulo}),"portada_reel_9x16","Portada de reel 9:16"]);return o}
+const PROMPT_X="Sos estratega de contenido de Mega Autos, un medio automotriz argentino que publica en Instagram. Con los datos y la nota, devolvé SOLO un JSON con estas claves: reels (array de 3 ideas de reel; cada una con: titulo, gancho (primeros 3 segundos, hasta 12 palabras), duracion (ej. 15-20 s), escenas (array de objetos con visual y texto, el texto en pantalla de hasta 8 palabras), audio (tipo de audio recomendado, sin nombrar canciones), caption, necesita (solo fotos de la nota, o qué habría que grabar)), formatos (array de 5 ideas de publicación alternativas a la tradicional; cada una con: nombre, idea, como (cómo armarla en 2 o 3 pasos), tendencia (qué formato o recurso conocido de Instagram aprovecha)), dato_destacado (objeto con valor, ej. 120 CV, y etiqueta de hasta 60 caracteres: el dato más llamativo de la nota), pregunta (para generar comentarios, hasta 70 caracteres), tendencias (array de 3 a 5 strings: formatos y recursos que suelen funcionar en Reels e Instagram de autos; no afirmes qué es tendencia esta semana, no tenés acceso a internet). Reglas: usá solo datos de la nota, sin inventar prestaciones ni precios; al menos un reel debe poder hacerse solo con las fotos de la nota; español rioplatense; respuesta final: solamente el JSON.";
+$("bext").onclick=async()=>{const st=$("st4");if(!sample){st.textContent=" La función de IA no está disponible en esta vista.";return}
+ const bt=$("bext");bt.disabled=true;st.textContent=" Generando ideas…";
+ try{const ex=await sample.json(PROMPT_X+"\n\nDATOS:\n"+JSON.stringify({titulo:J.titulo,bajada1:J.bajada1,bajada2:J.bajada2,bajada3:J.bajada3,mecanica:J.mecanica,equipamiento:J.equipamiento,precios:J.precios,final:J.final})+"\n\nNOTA:\n"+$("txt").value.slice(0,8000));
+  $("extimg").innerHTML="";altImgs(J,ex).forEach(a=>card(a[0],a[1],a[2],$("extimg")));renderEx(ex);st.textContent="";$("bext").textContent="Volver a generar ideas y variaciones"}
+ catch(e){st.textContent=" No se pudo generar. Probá de nuevo."}bt.disabled=false};
+
+/* ===== Jugar con las propuestas ===== */
+let grabando=false;
+async function grabar(S,D,st){if(typeof MediaRecorder==="undefined")throw new Error("Este navegador no puede grabar video. Probá con Chrome o Safari actualizados.");if(grabando)throw new Error("Ya hay una grabación en curso. Esperá a que termine.");grabando=true;
+ try{const[c,x]=mk(1080,1920),mime=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported(t)),rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:6000000}),ch=[];
+  rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};const fin=new Promise(r=>rec.onstop=r),T=S.length*D;rec.start(500);const t0=performance.now();
+  await new Promise(res=>{const f=now=>{const t=Math.max(0,now-t0);if(t>=T){res();return}const i=Math.min(S.length-1,Math.floor(t/D)),u=(t-i*D)/D,a=Math.max(0,Math.min(1,u*D/250,(1-u)*D/250)),s=S[i],im=s.im;
+   x.globalAlpha=1;x.fillStyle=GR;x.fillRect(0,0,1080,1920);x.globalAlpha=a;x.save();x.translate(0,260);x.beginPath();x.rect(0,0,1080,720);x.clip();const r=Math.max(1080/im.width,720/im.height)*(1+.06*u),dw=im.width*r,dh=im.height*r;x.drawImage(im,(1080-dw)/2,(720-dh)/2,dw,dh);x.restore();x.drawImage(s.ly,0,0);x.globalAlpha=1;
+   if(st)st.textContent=" Grabando… "+Math.round(t/T*100)+"% (no cambies de pestaña)";requestAnimationFrame(f)};requestAnimationFrame(f)});
+  rec.stop();await fin;return{blob:new Blob(ch,{type:mime.split(";")[0]}),ext:mime.startsWith("video/mp4")?"mp4":"webm"}}finally{grabando=false}}
+const CTX=()=>JSON.stringify({titulo:J.titulo,bajada1:J.bajada1,bajada2:J.bajada2,bajada3:J.bajada3,mecanica:J.mecanica,equipamiento:J.equipamiento,precios:J.precios,final:J.final})+"\n\nNOTA:\n"+$("txt").value.slice(0,8000);
+const el=(t,c,h)=>{const d=document.createElement(t);if(c)d.className=c;if(h!=null)d.innerHTML=h;return d};
+const inp=(v,p)=>{const i=el("input");i.type="text";i.value=v||"";if(p)i.placeholder=p;return i};
+const capa=t=>{const[c,x]=mk(1080,1920);txt(x,t,60,1110,80,960,"700","#fff",92);return c};
+const capaFin=()=>{const[c,x]=mk(1080,1920),y=txt(x,"Todos los detalles en la nota completa",60,1110,56,960,"700","#fff",66);txt(x,"megautos.com · link en la bio",60,y+24,42,960,"400","#e6e6e6",54);return c};
+function mostrarVideo(out,v){out.innerHTML='<video controls playsinline style="max-width:260px;width:100%;border-radius:10px;display:block;margin:10px 0"></video>';try{out.firstChild.src=URL.createObjectURL(v.blob)}catch(e){}
+ const b=el("button","btn s","Descargar "+v.ext.toUpperCase());b.onclick=async()=>{try{await dl.save({filename:slug+"_reel_idea."+v.ext,data:v.blob})}catch(e){}};out.append(b);if(v.ext=="webm")out.append(el("p","hint","Tu navegador grabó en WebM; Instagram pide MP4 (Chrome o Safari actualizados)."))}
+const PROMPT_R="Reformulá esta idea de reel para Mega Autos (medio automotriz argentino). Devolvé SOLO un JSON con las mismas claves de la idea actual (titulo, gancho, duracion, escenas [{visual, texto}], audio, caption, necesita), ajustada al cambio pedido. Usá solo datos de la nota, sin inventar; texto en pantalla de hasta 8 palabras; español rioplatense.";
+const PROMPT_P="Armá el contenido de esta publicación alternativa para Instagram de Mega Autos (carrusel 4:5). Devolvé SOLO un JSON con: slides (array de 4 a 6 objetos con titulo de hasta 40 caracteres y texto de hasta 160 caracteres; el primero es la portada con el titular de la publicación) y caption (descripción en español rioplatense con hashtags, incluido #MegaAutos). Usá solo datos de la nota, sin inventar cifras ni prestaciones.";
+function cardReel(r,cont){const N=photos.length,d=el("div","card");
+ d.innerHTML=`<b>Reel: ${E(r.titulo)}</b><p class="hint">Duración: ${E(r.duracion)} · Audio: ${E(r.audio)} · Necesita: ${E(r.necesita)}</p><div class="hint">Gancho (primera escena)</div>`;
+ const g=inp(r.gancho);d.append(g);
+ const rows=(r.escenas||[]).map((s,i)=>{const t=inp(s.texto),sel=el("select"),row=el("div","r2");for(let k=0;k<N;k++)sel.add(new Option("Foto "+(k+1),k));sel.value=(i+1)%N;row.append(t,sel);d.append(el("div","hint","Escena "+(i+1)+": "+E(s.visual)),row);return{t,sel}});
+ const cap=el("textarea");cap.style.minHeight="70px";cap.value=r.caption||"";d.append(el("div","hint","Caption"),cap);
+ const out=el("div"),st=el("span","hint"),b1=el("button","btn","Generar este reel"),b2=el("button","btn s","Otra versión"),b3=el("button","btn s","Descartar"),cm=inp("","Qué cambiarías (opcional)"),c1=el("div","ctl"),c2=el("div","ctl");
+ c1.append(b1);c2.append(cm,b2,b3);d.append(c1,out,st,c2);const gh=el("div");d.append(gh);guionUI(gh,()=>[g.value].concat(rows.filter(o=>o.t.value.trim()).map(o=>o.t.value),["Todos los detalles en la nota completa. Link en la bio"]),3.5);
+ b1.onclick=async()=>{b1.disabled=true;try{const S=[{im:photos[0],ly:capa(g.value)}].concat(rows.filter(o=>o.t.value.trim()).map(o=>({im:photos[+o.sel.value],ly:capa(o.t.value)})),[{im:photos[N-1],ly:capaFin()}]);const v=await grabar(S,3500,st);st.textContent="";mostrarVideo(out,v)}catch(e){st.textContent=" "+e.message}b1.disabled=false};
+ b2.onclick=async()=>{b2.disabled=true;st.textContent=" Pensando otra versión…";try{const n=await sample.json(PROMPT_R+"\n\nIDEA ACTUAL:\n"+JSON.stringify(r)+"\n\nCAMBIO PEDIDO: "+(cm.value||"ninguno, probá otro enfoque")+"\n\nDATOS:\n"+CTX());cont.replaceChild(cardReel(n,cont),d)}catch(e){st.textContent=" No se pudo generar."}b2.disabled=false};
+ b3.onclick=()=>d.remove();return d}
+function slideImg(s,i){return placa(photos[i%photos.length],x=>{const y=txt(x,s.titulo||"",60,PH+96,60,960,"700","#fff",70);txt(x,s.texto||"",60,y+22,42,960,"400","#e6e6e6",56)})}
+function cardFormato(f,cont){const d=el("div","card"),out=el("div"),st=el("span","hint"),b1=el("button","btn","Generar esta publicación"),b3=el("button","btn s","Descartar"),cm=inp("","Qué cambiarías (opcional)"),ctl=el("div","ctl");let prev=null;
+ d.innerHTML=`<b>${E(f.nombre)}</b> <span class="hint">· ${E(f.tendencia)}</span><p>${E(f.idea)}</p><p class="hint">${E(f.como)}</p>`;ctl.append(b1,b3);d.append(cm,ctl,out,st);
+ b1.onclick=async()=>{b1.disabled=true;st.textContent=" Armando la publicación…";
+  try{const r=await sample.json(PROMPT_P+"\n\nFORMATO:\n"+JSON.stringify(f)+(prev?"\n\nVERSIÓN ANTERIOR:\n"+JSON.stringify(prev):"")+"\n\nCAMBIO PEDIDO: "+(cm.value||"ninguno")+"\n\nDATOS:\n"+CTX());prev=r;out.innerHTML="";
+   const g=el("div","grid");g.style.marginTop="10px";(r.slides||[]).slice(0,6).forEach((q,i)=>card(slideImg(q,i),"formato_"+(i+1),"Slide "+(i+1),g));out.append(g);
+   const cap=el("textarea");cap.style.minHeight="90px";cap.value=r.caption||"";out.append(el("div","hint","Caption"),cap);st.textContent="";b1.textContent="Regenerar con el cambio"}catch(e){st.textContent=" No se pudo generar."}b1.disabled=false};
+ b3.onclick=()=>d.remove();return d}
+function renderEx(e){const o=$("ext");o.innerHTML="";
+ if((e.tendencias||[]).length)o.append(el("div","card",'<b>Formatos que suelen funcionar en Reels de autos</b><ul>'+e.tendencias.map(t=>"<li>"+E(t)+"</li>").join("")+'</ul><p class="hint">Basado en conocimiento general de la IA, sin búsqueda en tiempo real. Contrastalo con lo que ves hoy en la app.</p>'));
+ o.append(el("p",null,"<b>Ideas de reels</b> <span class='hint'>· editá los textos y fotos, generá el video o pedí otra versión</span>"));const lr=el("div");(e.reels||[]).forEach(r=>lr.append(cardReel(r,lr)));o.append(lr);
+ o.append(el("p",null,"<b>Formatos alternativos de publicación</b> <span class='hint'>· generá la que te guste</span>"));const lf=el("div");(e.formatos||[]).forEach(f=>lf.append(cardFormato(f,lf)));o.append(lf)}
+
+/* ===== Guion de voz en off ===== */
+const RATE=2.5,mmss=q=>Math.floor(q/60)+":"+String(Math.floor(q%60)).padStart(2,"0");
+const PROMPT_V="Escribí el guion de voz en off para un reel de Mega Autos (medio automotriz argentino), en español rioplatense, tono cercano y natural. El video tiene {N} escenas de {D} segundos cada una (total {T} s). Te paso el texto que aparece en pantalla en cada escena. Devolvé SOLO un JSON {\"escenas\": [{N} strings]} con la frase a decir en cada escena: máximo {M} palabras por escena (se leen a 2,5 palabras por segundo), que complemente el texto en pantalla sin repetirlo literal, usando solo datos de la nota. La primera escena engancha y la última invita a leer la nota completa. Sin emojis ni hashtags.";
+const textosVideo=j=>{const t=[[j.titulo,j.bajada1].filter(Boolean).join(". ")];if(j.bajada2||j.bajada3)t.push([j.bajada2,j.bajada3].filter(Boolean).join(". "));if((j.mecanica||[]).length)t.push("Lo que hay que saber: "+j.mecanica.slice(0,4).join("; "));t.push((j.precios||[]).slice(0,2).map(r=>r[0]+" "+r[1]).join("; ")||j.cierre||"");return t};
+function guionUI(host,getPantalla,D){const bt=el("button","btn s ia","Guion de voz en off"),st=el("span","hint"),out=el("div"),c=el("div","ctl");c.append(bt,st);host.append(c,out);
+ bt.onclick=async()=>{const P=getPantalla();if(!sample){st.textContent=" La función de IA no está disponible.";return}bt.disabled=true;st.textContent=" Escribiendo el guion…";
+  try{const M=Math.floor(D*2.3),r=await sample.json(PROMPT_V.split("{N}").join(P.length).split("{D}").join(D).split("{T}").join(P.length*D).split("{M}").join(M)+"\n\nTEXTO EN PANTALLA POR ESCENA:\n"+P.map((t,i)=>(i+1)+". "+t).join("\n")+"\n\nDATOS:\n"+CTX());
+   pintaGuion(out,P.map((t,i)=>(r.escenas||[])[i]||""),D);st.textContent="";bt.textContent="Regenerar guion"}catch(e){st.textContent=" No se pudo generar."}bt.disabled=false}}
+function pintaGuion(out,L,D){out.innerHTML="";const tot=el("p","hint"),rows=L.map((t,i)=>{const d=el("div"),ta=el("textarea"),n=el("div","hint");ta.style.minHeight="56px";ta.value=t;d.append(el("div","hint","Escena "+(i+1)+" · "+mmss(i*D)+" a "+mmss((i+1)*D)),ta,n);out.append(d);return{ta,n}});
+ const upd=()=>{let w=0;rows.forEach(o=>{const k=o.ta.value.trim().split(/\s+/).filter(Boolean).length,q=k/RATE;w+=k;o.n.textContent=k+" palabras · se lee en ~"+q.toFixed(1)+" s de "+D+" s"+(q>D?" · muy largo, acortalo":"");o.n.style.color=q>D?"#e4000f":""});tot.textContent="Video de "+L.length*D+" s · lectura estimada: "+(w/RATE).toFixed(1)+" s (a 2,5 palabras por segundo)"};
+ rows.forEach(o=>o.ta.oninput=upd);upd();out.append(tot);
+ const cp=el("button","btn s","Copiar guion");cp.onclick=async()=>{const t=rows.map((o,i)=>"["+mmss(i*D)+"] "+o.ta.value.trim()).join("\n");try{await navigator.clipboard.writeText(t);cp.textContent="Copiado ✓"}catch(e){cp.textContent="Seleccioná y copiá a mano"}};out.append(cp)}
+guionUI($("gv"),()=>textosVideo(J),4);
+
+/* ===== Carrusel de ranking (formato especial) ===== */
+const KEEP=["BYD","MG","GWM","DS","JAC","BMW","GAC","SUV","VW","GT","GTI","RS"];
+const tcase=q=>q.split(/(\s+)/).map(w=>KEEP.includes(w.toUpperCase())?w.toUpperCase():w.toLowerCase().replace(/(^|-)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())).join("");
+function parseRank(t){return t.split("\n").map(l=>l.trim().match(/^(\d+)[\s.\-)]+(.+?)\s+(\d[\d.,]*)\s*$/)).filter(Boolean).map(m=>({pos:+m[1],modelo:m[2].trim(),u:m[3],n:+m[3].replace(/[.,]/g,"")})).sort((a,b)=>a.pos-b.pos)}
+function cieR(){const[c,x]=bgc(1080,1350);logo(x);x.fillStyle="#fff";x.font="700 72px "+FF;x.fillText("Leé la nota completa",60,680);x.font="400 46px "+FF;x.fillText("Link en la bio  |  megautos.com",60,770);return c}
+function conFoto(im,fn){const[c,x]=bgc(1080,1350);if(im)panel(x,im,0,0,1080,PH);else{x.fillStyle="#1b1b1b";x.fillRect(0,0,1080,PH)}logo(x);fn(x);return c}
+function slideRank(r,max,conv,tot){const im=photos[r.pos-1]||null;return conFoto(im,x=>{
+ if(!im){x.fillStyle="#262626";x.font="700 420px "+FF;x.textAlign="center";x.fillText(String(r.pos),540,PH-130);x.textAlign="left"}
+ x.fillStyle="#fff";x.font="700 150px "+FF;x.fillText(String(r.pos),60,PH+190);const nx=60+x.measureText(String(r.pos)).width+40;
+ txt(x,conv?tcase(r.modelo):r.modelo,nx,PH+118,62,1080-nx-60,"700","#fff",72);
+ x.fillStyle="#fff";x.font="700 80px "+FF;x.fillText(r.u,60,PH+318);const vw=x.measureText(r.u).width;x.fillStyle="#e6e6e6";x.font="400 40px "+FF;x.fillText("unidades vendidas",60+vw+24,PH+318);
+ x.fillStyle="#2a2a2a";x.fillRect(60,PH+370,960,12);x.fillStyle="#fff";x.fillRect(60,PH+370,Math.max(8,960*r.n/max),12)})}
+$("r_go").onclick=async()=>{const st=$("r_st"),R=parseRank($("r_d").value);
+ if(R.length<2){st.textContent=" No pude leer el ranking. Pegá una línea por puesto: número, modelo y unidades.";return}
+ const t=$("r_t").value.trim()||"Los "+R.length+" autos más vendidos",sub=$("r_s").value.trim(),conv=$("r_tc").checked,max=Math.max(...R.map(r=>r.n)),out=$("r_out"),pad=q=>String(q).padStart(2,"0");
+ slug=(t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"ranking");out.innerHTML="";
+ card(conFoto(photos[0]||null,x=>{const y=txt(x,t,60,PH+96,72,960,"700","#fff",82);if(sub)txt(x,sub,60,y+20,42,960,"400","#e6e6e6",54)}),"ranking_01","Slide 1 · portada",out);
+ R.forEach((r,i)=>card(slideRank(r,max,conv),"ranking_"+pad(i+2),"Slide "+(i+2)+" · puesto "+r.pos,out));
+ card(cieR(),"ranking_"+pad(R.length+2),"Slide "+(R.length+2)+" · cierre",out);
+ const falta=R.length-photos.length;st.textContent=falta>0?" Faltan "+falta+" foto(s): esos puestos salen con el número grande en lugar de foto.":"";
+ $("r_copy").innerHTML="";if(!sample)return;
+ try{const r=await sample.json("Escribí la descripción de Instagram para un carrusel de ranking de Mega Autos (medio automotriz argentino), en español rioplatense: gancho con emoji, mencioná los 3 primeros puestos con sus unidades, invitá a comentar cuál eligen y cerrá con hashtags incluyendo #MegaAutos. Usá solo los datos del ranking, sin inventar período ni cifras. Devolvé SOLO un JSON {\"copy\": string}.\n\nTITULAR: "+t+"\nRANKING:\n"+R.map(q=>q.pos+". "+(conv?tcase(q.modelo):q.modelo)+" - "+q.u+" unidades").join("\n"));
+  const c=el("div","card","<b>Descripción para el post</b>"),ta=el("textarea");ta.style.minHeight="190px";ta.value=r.copy||"";c.append(ta);$("r_copy").append(c)}catch(e){}};
+
+/* ===== Modo manual (versión pública sin IA) ===== */
+$("manual").onclick=()=>{const st=$("st");if(!photos.length){st.textContent=" Cargá al menos una foto.";return}st.textContent="";
+ J={titulo:"Titular de la nota",bajada1:"",bajada2:"",bajada3:"",mecanica:[],equipamiento:[],precios:[],final:[],cierre:"",avisos:[],copy:""};
+ slug=($("url").value.trim().replace(/\/+$/,"").split("/").pop()||"nota").replace(/[^a-z0-9-]/gi,"").slice(0,60)||"nota";
+ vblob=null;$("ext").innerHTML="";$("extimg").innerHTML="";$("gv").innerHTML="";guionUI($("gv"),()=>textosVideo(J),4);
+ $("copy").value="";render();fillEd();$("t2").disabled=false;$("t3").disabled=false;tab(2);$("ed").scrollIntoView({behavior:"smooth"})};
+</script></body></html>
